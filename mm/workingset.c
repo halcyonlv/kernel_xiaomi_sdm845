@@ -285,7 +285,9 @@ void lru_gen_refault(struct page *page, void *shadow)
 	lruvec = mem_cgroup_lruvec(pgdat, memcg);
 	lrugen = &lruvec->lrugen;
 
-	mod_lruvec_state(lruvec, WORKINGSET_REFAULT, delta);
+	/* Keep anon swap-in refaults out of the file thrashing LMKD reads. */
+	if (type == LRU_GEN_FILE)
+		mod_lruvec_state(lruvec, WORKINGSET_REFAULT, delta);
 
 	min_seq = READ_ONCE(lrugen->min_seq[type]);
 	if (token != (min_seq & (EVICTION_MASK >> LRU_REFS_WIDTH)))
